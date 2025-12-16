@@ -1,0 +1,116 @@
+Legends of Valor — Presentation Script (JinFeng Li / lijingfeng)
+《Legends of Valor》展示演讲稿（李金峰 / lijingfeng）
+
+说明 / Note
+- 本稿件基于项目根目录 readme.md 中的 “Key Contributions by Feature → JinFeng Li” 条目撰写，并对照源码定位到关键实现文件。
+- 演讲稿为“可直接朗读”的口吻；你可按个人段落 4–6 分钟（适配小组 20 分钟总时长）或更长版本自行删减。
+
+适配小组 20 分钟的建议分配 / Suggested split for a 20‑minute group slot
+【中文】
+由于你们每组“演讲 + 提问”总计 20 分钟，建议把你的部分控制在 4–6 分钟，并确保最后至少 5 分钟 Q&A。
+推荐时间轴示例：
+1) 0:00–1:30 开场 + 一句话概述
+2) 1:30–4:00 架构总览（Hexagonal + 设计模式）
+3) 4:00–6:00 核心玩法/回合循环快速 Demo（或讲解+截图）
+4) 6:00–12:00 个人贡献分段（你建议 4–6 分钟，其他同学相应缩短）
+5) 12:00–15:00 你负责模块 Demo（施法/喝药/市场/存档）
+6) 15:00–20:00 Q&A（至少 5 分钟，留 buffer）
+
+[EN]
+Since your group slot is 20 minutes total (presentation + questions), keep your segment to 4–6 minutes and reserve at least 5 minutes for Q&A.
+Example timeline:
+1) 0:00–1:30 Opening + one‑sentence overview
+2) 1:30–4:00 Architecture overview
+3) 4:00–6:00 Quick gameplay/loop demo
+4) 6:00–12:00 Member contributions (you take 4–6 minutes)
+5) 12:00–15:00 Live demo of your modules
+6) 15:00–20:00 Q&A (≥5 minutes + buffer)
+
+0. 开场（约 20–30s） / Opening (20–30s)
+【中文】
+大家好，我是李金峰（lijingfeng）。今天我将介绍我们 CS611 的项目《Legends of Valor》，并重点讲我负责实现的几个核心功能：法术施放、药水使用、市场系统的初版实现、障碍物系统，以及存档/读档系统，最后补充我在 UML/架构表达方面的工作。
+[EN]
+Hi, I’m JinFeng Li (lijingfeng). Today I’ll present our CS611 project, Legends of Valor. I’ll focus on the parts I implemented: spell casting, potion usage, the initial market design, the obstacle system, and the save/load system. I’ll also briefly mention my work related to UML/architecture representation.
+
+1. 项目一句话概述（约 15–20s） / One‑sentence overview (15–20s)
+【中文】
+《Legends of Valor》是一个受 MOBA 启发的回合制策略游戏：三路对抗、英雄成长与装备、怪物 AI（含寻路），以及完整的控制台交互与存档/读档。
+[EN]
+Legends of Valor is a MOBA‑inspired, turn‑based strategy game with three lanes, hero progression and equipment, monster AI with pathfinding, a rich console UI, and a full save/load system.
+
+2. 架构与模式（约 45–60s） / Architecture & patterns (45–60s)
+【中文】
+整体架构上，我们采用了 Ports & Adapters（Hexagonal Architecture）：engine 负责规则与流程；view 通过 ports 与 engine 交互；console 实现作为 adapters 负责渲染。
+同时使用多个设计模式：Command（英雄动作）、State（游戏循环阶段）、Strategy（怪物 AI）、Template Method（战斗流程）。
+[EN]
+Architecturally, we follow Ports & Adapters (Hexagonal): engine for rules and flow; view ports for interaction; console adapters for rendering. We use Command, State, Strategy, and Template Method patterns.
+
+3. 我的贡献总览（约 20–30s） / My contributions summary (20–30s)
+【中文】
+1) Spell Casting 2) Potion Usage 3) Initial Market Design 4) Obstacle System 5) Save/Load System 6) UML Generation
+[EN]
+1) Spell casting 2) Potion usage 3) Initial market design 4) Obstacle system 5) Save/load system 6) UML generation
+
+4. 法术施放 / Spell Casting
+关键文件 / Key files:
+- src/legends/valor/engine/commands/CastSpellCommand.java
+- src/legends/valor/engine/combat/SpellCastProcessor.java
+【中文】
+施法作为命令：选择法术→校验 MP→选择目标→计算伤害→施加元素效果→击杀奖励。
+SpellCastProcessor 以模板方式组织战斗步骤，便于扩展与统一。
+[EN]
+Spell casting is implemented as a command: select spell→validate MP→select target→compute damage→apply elemental effects→rewards on kill.
+SpellCastProcessor uses a Template Method style flow for consistency and extensibility.
+
+5. 药水使用 / Potion Usage
+关键文件 / Key file:
+- src/legends/valor/engine/commands/UsePotionCommand.java
+【中文】
+加入“智能校验”：HP/MP 满时不允许浪费恢复类药水。
+[EN]
+Adds smart validation to prevent wasting HP/MP potions when already full.
+
+6. 市场系统初版 / Initial Market
+关键文件 / Key files:
+- src/legends/valor/engine/commands/MarketCommand.java
+- src/legends/common/services/MarketService.java
+- src/legends/valor/view/adapters/renderers/MarketRenderer.java
+【中文】
+仅在 Hero Nexus 进入；不消耗回合；买卖校验（金币/等级/装备中不可卖）；分类标记 W/A/S/P 加快操作。
+[EN]
+Accessible only at Hero Nexus; does not consume a turn; validations for gold/level/equipped items; category markers W/A/S/P for quick buying.
+
+7. 障碍物系统 / Obstacle System
+关键文件 / Key files:
+- src/legends/valor/models/map/ValorMap.java
+- src/legends/valor/models/map/ValorTileType.java
+- src/legends/valor/engine/commands/RemoveObstacleCommand.java
+- src/legends/valor/view/adapters/renderers/ValorMapRenderer.java
+【中文】
+两阶段生成：先地形后障碍；放置策略保证不把某一路整行完全堵死；提供移除命令作为反制。
+[EN]
+Two‑pass generation: terrain first then obstacles; placement ensures lane passability; removal command provides counter‑play.
+
+8. 存档/读档 / Save/Load
+关键文件 / Key files:
+- src/legends/valor/engine/save/SaveLoadService.java
+- src/legends/valor/engine/save/GameState.java
+- src/legends/valor/engine/save/GameStateRestorer.java
+- src/legends/valor/engine/commands/SaveCommand.java
+- src/legends/valor/ValorGame.java
+【中文】
+GameState 做快照 DTO；SaveLoadService 负责文本序列化/反序列化；Restorer 负责重建对象与放置到地图。
+[EN]
+GameState is a snapshot DTO; SaveLoadService handles text serialization; Restorer rebuilds runtime objects and places them on the map.
+
+9. UML/架构表达 / UML & architecture representation
+【中文】
+通过 README/架构文档把代码结构图示化，辅助理解与验收。
+[EN]
+We documented UML/architecture views to make the codebase easier to understand and validate.
+
+10. 收尾 / Closing
+【中文】
+我的贡献集中在玩家策略与体验闭环：施法/喝药/市场/障碍/存档。
+[EN]
+My contributions complete the player strategy and experience loop: spells, potions, market, obstacles, and save/load.
